@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Studio | Premium Video Generation</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo" onclick="showSection('hero-section')">AI<span>STUDIO</span></a>
+            <div class="nav-links">
+                <a href="#" onclick="showSection('history-section')">History</a>
+                <a href="#" class="btn-login" onclick="showSection('auth-section')">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <main class="container">
+
+        <!-- HERO SECTION -->
+        <section id="hero-section" class="active">
+            <div class="hero">
+                <h1>Create Amazing AI Videos</h1>
+                <p>Transform your ideas into cinematic masterpieces with our advanced AI engine.</p>
+            </div>
+
+            <div class="tool-grid">
+                <!-- Image to Video Card -->
+                <div class="tool-card" onclick="showSection('i2v-workflow')">
+                    <div class="icon-box red"><i class="fas fa-image"></i></div>
+                    <h3>Image to Video</h3>
+                    <p>Animate your still photos into dynamic scenes.</p>
+                    <button class="btn-primary">Get Started</button>
+                </div>
+
+                <!-- Text to Video Card -->
+                <div class="tool-card" onclick="showSection('t2v-workflow')">
+                    <div class="icon-box red"><i class="fas fa-pen-nib"></i></div>
+                    <h3>Text to Video</h3>
+                    <p>Generate high-quality video from text descriptions.</p>
+                    <button class="btn-primary">Get Started</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMAGE TO VIDEO WORKFLOW -->
+        <section id="i2v-workflow">
+            <div class="workflow-container">
+                <div class="workflow-header">
+                    <button class="btn-back" onclick="showSection('hero-section')"><i class="fas fa-arrow-left"></i> Back</button>
+                    <h2>Image to Video</h2>
+                </div>
+
+                <div class="upload-zone" id="upload-zone">
+                    <input type="file" id="img-input" hidden>
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag an image here</p>
+                    </div>
+                    <div id="img-preview" class="preview-box"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>Prompt</label>
+                    <textarea placeholder="Describe how you want this image to move..."></textarea>
+                </div>
+
+                <div class="options-grid">
+                    <div class="option-item">
+                        <label>Duration</label>
+                        <select>
+                            <option>5s</option>
+                            <option>10s</option>
+                        </select>
+                    </div>
+                    <div class="option-item">
+                        <label>Aspect Ratio</label>
+                        <div class="toggle-group">
+                            <button class="active">16:9</button>
+                            <button>9:16</button>
+                            <button>1:1</button>
+                        </div>
+                    </div>
+                    <div class="option-item">
+                        <label>Camera Movement</label>
+                        <select>
+                            <option>None</option>
+                            <option>Zoom In</option>
+                            <option>Zoom Out</option>
+                            <option>Pan Left</option>
+                            <option>Orbit</option>
+                        </select>
+                    </div>
+                    <div class="option-item">
+                        <label>Motion Strength</label>
+                        <select>
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-generate" onclick="startGeneration()">Generate Video</button>
+            </div>
+        </section>
+
+        <!-- TEXT TO VIDEO WORKFLOW -->
+        <section id="t2v-workflow">
+            <div class="workflow-container">
+                <div class="workflow-header">
+                    <button class="btn-back" onclick="showSection('hero-section')"><i class="fas fa-arrow-left"></i> Back</button>
+                    <h2>Text to Video</h2>
+                </div>
+
+                <div class="input-group">
+                    <label>Video Description</label>
+                    <textarea placeholder="Describe the video you want to generate..."></textarea>
+                </div>
+
+                <div class="style-selector">
+                    <label>Select Style</label>
+                    <div class="style-grid">
+                        <div class="style-card active">Realistic</div>
+                        <div class="style-card">Cinematic</div>
+                        <div class="style-card">Anime</div>
+                        <div class="style-card">Cartoon</div>
+                    </div>
+                </div>
+
+                <div class="options-grid">
+                    <div class="option-item">
+                        <label>Duration</label>
+                        <select><option>5s</option><option>10s</option></select>
+                    </div>
+                    <div class="option-item">
+                        <label>Quality</label>
+                        <select><option>HD</option><option>Full HD</option></select>
+                    </div>
+                </div>
+
+                <button class="btn-generate" onclick="startGeneration()">Generate Video</button>
+            </div>
+        </section>
+
+        <!-- GENERATION PAGE -->
+        <section id="generation-page">
+            <div class="generation-container">
+                <div class="loader-animation">
+                    <div class="spinner"></div>
+                </div>
+                <h3>Generating your masterpiece...</h3>
+                <p id="status-text">Analyzing prompt and frames...</p>
+                
+                <div class="progress-wrapper">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span id="percent">0%</span>
+                        <span id="eta">Est: 45s</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULT PAGE -->
+        <section id="result-page">
+            <div class="result-container">
+                <div class="video-preview-box">
+                    <video controls autoplay loop>
+                        <source src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="result-actions">
+                    <button class="btn-primary"><i class="fas fa-download"></i> Download MP4</button>
+                    <button class="btn-outline"><i class="fas fa-share"></i> Share</button>
+                    <button class="btn-outline" onclick="showSection('hero-section')">Generate Again</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="history-section">
+            <div class="section-header">
+                <h2>Your Creations</h2>
+            </div>
+            <div class="history-grid">
+                <!-- Example Item -->
+                <div class="history-item">
+                    <div class="history-thumb">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="history-info">
+                        <p class="history-prompt">A futuristic city at sunset...</p>
+                        <span class="history-date">Oct 24, 2023</span>
+                        <div class="history-btns">
+                            <button class="text-btn"><i class="fas fa-download"></i></button>
+                            <button class="text-btn delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUTH SECTION -->
+        <section id="auth-section">
+            <div class="auth-card">
+                <h2>Welcome Back</h2>
+                <button class="btn-google"><img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" width="18"> Continue with Google</button>
+                <div class="divider"><span>or</span></div>
+                <input type="email" placeholder="Email Address" class="auth-input">
+                <input type="password" placeholder="Password" class="auth-input">
+                <button class="btn-generate">Login</button>
+                <p class="auth-footer">Don't have an account? <a href="#">Sign Up</a></p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Simple Navigation Logic
+        function showSection(sectionId) {
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // Simulate Generation Process
+        function startGeneration() {
+            showSection('generation-page');
+            let progress = 0;
+            const fill = document.getElementById('progress-fill');
+            const percent = document.getElementById('percent');
+            const status = document.getElementById('status-text');
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 10);
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => showSection('result-page'), 500);
+                }
+                fill.style.width = progress + '%';
+                percent.innerText = progress + '%';
+                
+                if(progress > 30) status.innerText = "Rendering cinematic motion...";
+                if(progress > 70) status.innerText = "Finalizing video file...";
+            }, 400);
+        }
+
+        // Image Preview Handler
+        document.getElementById('upload-zone').onclick = () => document.getElementById('img-input').click();
+        document.getElementById('img-input').onchange = function(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const preview = document.getElementById('img-preview');
+                preview.style.backgroundImage = `url(${reader.result})`;
+                preview.style.display = 'block';
+                document.querySelector('.upload-content').style.display = 'none';
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        };
+    </script>
+</body>
+</html>
